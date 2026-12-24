@@ -163,7 +163,13 @@ export default function KittenPage({ params }: KittenPageProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <div
+      data-kitten={kitten.slug}
+      data-name={kitten.name}
+      data-price={kitten.pricePet}
+      data-status={kitten.reserved ? "reserved" : "free"}
+      className="mx-auto w-full max-w-7xl px-4 py-3 sm:px-6 sm:py-12 lg:px-8 lg:py-16"
+    >
       <JsonLd data={productLd} />
       <Breadcrumbs
         visual={false}
@@ -197,7 +203,7 @@ export default function KittenPage({ params }: KittenPageProps) {
         </div>
       </Reveal>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.25fr_0.75fr]">
+      <div className="mt-3 grid gap-4 sm:mt-8 sm:gap-10 lg:grid-cols-[1.25fr_0.75fr]">
         <div>
           <PhotoGallery
             photos={kitten.photos}
@@ -209,8 +215,8 @@ export default function KittenPage({ params }: KittenPageProps) {
 
         <div className="h-full">
           <aside className="h-full">
-            <div className="flex h-full flex-col rounded-5xl border border-border bg-card p-8 shadow-lift">
-              <div className="flex items-center gap-3">
+            <div className="flex h-full flex-col rounded-5xl border border-border bg-card p-4 shadow-lift sm:p-8">
+              <div className="mt-2 flex items-center gap-3 sm:mt-0">
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
                     kitten.reserved
@@ -228,31 +234,30 @@ export default function KittenPage({ params }: KittenPageProps) {
                 </span>
               </div>
 
-              <h1 className="mt-5 font-serif text-4xl font-semibold text-foreground">
-                {kitten.name}
-              </h1>
-
-              <div className="mt-4 space-y-2">
+              <div className="order-first flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:order-none sm:block">
+                <h1 className="font-serif text-2xl font-semibold text-foreground sm:mt-5 sm:text-4xl">
+                  {kitten.name}
+                </h1>
                 {priceLines.map((line, index) => (
                   <div
                     key={`${line.label ?? "price"}-${index}`}
-                    className="flex items-baseline justify-between gap-4 rounded-lg bg-surface-2/60 px-4 py-2.5"
+                    className="flex items-baseline justify-between gap-4 sm:mt-4 sm:rounded-lg sm:bg-surface-2/60 sm:px-4 sm:py-2.5"
                   >
-                    <span className="text-sm text-muted">
+                    <span className="sr-only text-sm text-muted sm:not-sr-only">
                       {line.label ?? "Стоимость"}
                     </span>
-                    <span className="font-serif text-2xl font-semibold text-gold-gradient">
+                    <span className="text-lg font-semibold text-accent sm:font-serif sm:text-2xl sm:text-gold-gradient">
                       {line.value}
                     </span>
                   </div>
                 ))}
-                {kitten.priceBreed ? (
-                  <p className="px-4 text-xs leading-relaxed text-muted">
-                    Возможна передача в разведение — условия обсуждаются
-                    индивидуально.
-                  </p>
-                ) : null}
               </div>
+              {kitten.priceBreed ? (
+                <p className="mt-2 text-xs leading-relaxed text-muted sm:px-4">
+                  Возможна передача в разведение — условия обсуждаются
+                  индивидуально.
+                </p>
+              ) : null}
 
               <dl className="mt-7">
                 <InfoRow label="Пол" value={kitten.gender} />
@@ -334,7 +339,7 @@ export default function KittenPage({ params }: KittenPageProps) {
       ) : null}
 
       {/* Запас снизу, чтобы липкая моб-кнопка не перекрывала контент */}
-      <div className="h-20 lg:hidden" aria-hidden="true" />
+      <div className="h-[calc(6rem+var(--cookie-height,0px))] lg:hidden" aria-hidden="true" />
 
       {/* Липкая кнопка связи на мобиле — всегда под пальцем */}
       {contacts.telegram ? (
@@ -342,7 +347,7 @@ export default function KittenPage({ params }: KittenPageProps) {
           href={telegramWith(contacts.telegram, tgMessage)}
           target="_blank"
           rel="noreferrer"
-          className="fixed inset-x-3 bottom-3 z-30 inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-br from-accent to-accent-strong px-6 py-4 text-sm font-medium text-accent-foreground shadow-glow lg:hidden"
+          className="fixed inset-x-3 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+var(--cookie-height,0px)+0.5rem)] z-30 inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-br from-accent to-accent-strong px-6 py-4 text-sm font-medium text-accent-foreground shadow-glow lg:hidden"
         >
           <TelegramIcon className="h-5 w-5" />
           Спросить про {kitten.name}

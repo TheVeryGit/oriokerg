@@ -236,16 +236,6 @@ collections:
             fields:
               - { name: title, label: Заголовок, widget: string }
               - { name: text, label: Текст, widget: text }
-          - { name: reviews_title, label: "Заголовок блока отзывов", widget: string, required: false }
-          - label: Отзывы
-            name: reviews
-            widget: list
-            required: false
-            summary: "{{fields.name}} — {{fields.city}}"
-            fields:
-              - { name: name, label: Имя, widget: string }
-              - { name: city, label: Город, widget: string, required: false }
-              - { name: text, label: Текст отзыва, widget: text }
           - { name: cta_title, label: "Заголовок призыва (внизу страницы)", widget: string, required: false }
           - { name: cta_text, label: "Текст призыва", widget: text, required: false }
       - label: Страница «Порода»

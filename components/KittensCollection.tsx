@@ -16,7 +16,7 @@ type FilterKey = "all" | "free" | "reserved";
 const filters: { key: FilterKey; label: string }[] = [
   { key: "all", label: "Все" },
   { key: "free", label: "Свободные" },
-  { key: "reserved", label: "Зарезервированные" },
+  { key: "reserved", label: "В резерве" },
 ];
 
 export function KittensCollection({ kittens }: KittensCollectionProps) {
@@ -33,8 +33,8 @@ export function KittensCollection({ kittens }: KittensCollectionProps) {
   );
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap gap-3">
+    <div className="space-y-4 sm:space-y-8">
+      <div className="flex flex-wrap gap-1.5 sm:gap-3">
         {filters.map((filter) => {
           const isActive = filter.key === active;
           return (
@@ -42,7 +42,7 @@ export function KittensCollection({ kittens }: KittensCollectionProps) {
               key={filter.key}
               type="button"
               aria-pressed={isActive}
-              className={`cursor-pointer rounded-full border px-5 py-2.5 text-sm transition-all duration-200 ${
+              className={`min-h-11 cursor-pointer rounded-full border px-3 py-2 text-sm transition-colors duration-200 sm:px-5 ${
                 isActive
                   ? "border-accent bg-gradient-to-br from-accent to-accent-strong text-accent-foreground shadow-soft"
                   : "border-border-strong bg-card text-muted hover:border-accent hover:text-foreground"

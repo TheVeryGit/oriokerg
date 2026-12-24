@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const STORAGE_KEY = "oriokerg-cookie-consent";
 
@@ -12,6 +12,7 @@ const STORAGE_KEY = "oriokerg-cookie-consent";
  */
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
+  const notice = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -20,6 +21,21 @@ export function CookieConsent() {
       /* localStorage недоступен — просто не показываем */
     }
   }, []);
+
+  // Keep the mobile contact action above the notice even when text wraps.
+  useEffect(() => {
+    const element = notice.current;
+    if (!element) return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty("--cookie-height", `${element.offsetHeight}px`);
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    update();
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--cookie-height");
+    };
+  }, [visible]);
 
   if (!visible) return null;
 
@@ -33,23 +49,22 @@ export function CookieConsent() {
   };
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-40 sm:inset-x-auto sm:left-4 sm:right-4 sm:bottom-4">
-      <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-lift sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-        <p className="text-sm leading-6 text-muted">
-          Мы используем файлы cookie и сервис Яндекс.Метрика для аналитики и
-          улучшения сайта. Оставаясь здесь, вы соглашаетесь с{" "}
+    <div ref={notice} className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 sm:inset-x-4 sm:bottom-4">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 shadow-lift sm:gap-4 sm:p-4">
+        <p className="text-xs leading-4 text-muted sm:text-sm">
+          Используем cookie и Яндекс Метрику для аналитики.{" "}
           <Link
             href="/privacy"
-            className="text-accent underline-offset-2 hover:underline"
+            className="text-accent underline underline-offset-2"
           >
-            политикой конфиденциальности
+            Политика конфиденциальности
           </Link>
           .
         </p>
         <button
           type="button"
           onClick={accept}
-          className="shrink-0 rounded-full bg-gradient-to-br from-accent to-accent-strong px-6 py-2.5 text-sm font-medium text-accent-foreground shadow-glow transition-transform hover:-translate-y-0.5"
+          className="min-h-11 shrink-0 rounded-full bg-gradient-to-br from-accent to-accent-strong px-4 py-2.5 text-sm font-medium text-accent-foreground transition-transform hover:-translate-y-0.5"
         >
           Принять
         </button>

@@ -12,8 +12,97 @@ declare global {
 }
 
 /** Отправить цель в Метрику (no-op, если счётчик ещё не загрузился). */
-function reachGoal(goal: string) {
-  window.ym?.(COUNTER_ID, "reachGoal", goal);
+function reachGoal(goal: string, card?: HTMLElement | null) {
+  if (!card) {
+    window.ym?.(COUNTER_ID, "reachGoal", goal);
+    return;
+  }
+  const { kitten, name, price, status } = card.dataset;
+  // Group by action and kitten so visits to several cards remain distinguishable.
+  window.ym?.(COUNTER_ID, "reachGoal", goal, {
+    [goal]: {
+      [name || kitten || "unknown"]: { slug: kitten, status, ...(price && { price_rub: Number(price) }) },
+    },
+  });
+}
+
+function recorded(key: string) {
+  try {
+    return sessionStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markRecorded(key: string) {
+  try {
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // Storage may be disabled; the current page still tracks once.
+  }
+}
+
+function trackInterest(card: HTMLElement) {
+  const key = `ym_interest:${card.dataset.kitten}`;
+  const gallery = card.querySelector<HTMLElement>("[data-active-photo]");
+  if (!gallery || recorded(key)) return;
+
+  const seen = new Set<string>();
+  let remaining = 20_000;
+  let started: number | null = null;
+  let timer: number;
+  let photoTimer: number;
+
+  function check() {
+    if (remaining > 0 || seen.size < 3) return;
+    stop();
+    markRecorded(key);
+    reachGoal("kitten_interest", card);
+  }
+
+  // Ignore frames passed during smooth scrolling to a distant thumbnail.
+  function onPhoto() {
+    window.clearTimeout(photoTimer);
+    if (started === null) return;
+    photoTimer = window.setTimeout(() => {
+      const index = gallery?.dataset.activePhoto;
+      if (index !== undefined) seen.add(index);
+      check();
+    }, 350);
+  }
+
+  function onVisibility() {
+    if (document.hidden || !document.hasFocus()) {
+      if (started !== null) remaining -= performance.now() - started;
+      started = null;
+      window.clearTimeout(timer);
+      window.clearTimeout(photoTimer);
+    } else if (started === null) {
+      started = performance.now();
+      timer = window.setTimeout(() => {
+        remaining = 0;
+        check();
+      }, remaining);
+      onPhoto();
+    }
+  }
+
+  const observer = new MutationObserver(onPhoto);
+  observer.observe(gallery, { attributeFilter: ["data-active-photo"] });
+  document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("focus", onVisibility);
+  window.addEventListener("blur", onVisibility);
+  onVisibility();
+
+  function stop() {
+    observer.disconnect();
+    window.clearTimeout(timer);
+    window.clearTimeout(photoTimer);
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("focus", onVisibility);
+    window.removeEventListener("blur", onVisibility);
+  }
+  return stop;
 }
 
 /** По ссылке определяет, какая это цель-обращение, либо null. */
@@ -32,6 +121,7 @@ function goalForHref(href: string): string | null {
  * Аналитика воронки. Цели-«идентификаторы» (создаются в настройках Метрики):
  *  - phone / email / telegram / vk / whatsapp — обращения (клик по контакту)
  *  - kitten_view — открыл карточку конкретного котёнка (интерес к товару)
+ *  - kitten_interest — 3 разных фото и 20 секунд в активной вкладке
  *  - engaged     — вовлечённый визит: >30 сек ИЛИ прокрутка >50% (не «отказ»)
  *  - cta_choose  — нажал кнопку «Выбрать котёнка» (или любой data-ym-goal)
  *
@@ -40,19 +130,19 @@ function goalForHref(href: string): string | null {
  */
 function MetrikaTracker() {
   const pathname = usePathname();
-  const isFirst = useRef(true);
+  const previous = useRef<string | null>(null);
 
   // 1) Хит при клиентской навигации + цель «просмотр карточки котёнка».
   useEffect(() => {
-    // /kittens/<slug> — карточка конкретного котёнка (но не сам каталог /kittens).
-    if (/^\/kittens\/[^/]+/.test(pathname)) {
-      reachGoal("kitten_view");
+    const changed = previous.current !== pathname;
+    if (changed && previous.current !== null) {
+      window.ym?.(COUNTER_ID, "hit", window.location.href);
     }
-    if (isFirst.current) {
-      isFirst.current = false;
-      return; // первую загрузку уже засчитал init
-    }
-    window.ym?.(COUNTER_ID, "hit", window.location.href);
+    previous.current = pathname;
+    const card = document.querySelector<HTMLElement>("main [data-kitten]");
+    if (!card) return;
+    if (changed) reachGoal("kitten_view", card);
+    return trackInterest(card);
   }, [pathname]);
 
   // 2) Обращения (по href) + произвольные CTA (data-ym-goal) — глобально по кликам.
@@ -67,7 +157,7 @@ function MetrikaTracker() {
       const link = target?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (link) {
         const goal = goalForHref(link.getAttribute("href") ?? "");
-        if (goal) reachGoal(goal);
+        if (goal) reachGoal(goal, link.closest<HTMLElement>("[data-kitten]"));
       }
     };
     document.addEventListener("click", onClick, { capture: true });
@@ -76,13 +166,13 @@ function MetrikaTracker() {
 
   // 3) Вовлечённый визит: >30 сек ИЛИ прокрутка >50% — один раз за сессию.
   useEffect(() => {
-    if (sessionStorage.getItem("ym_engaged")) return;
+    if (recorded("ym_engaged")) return;
 
     let done = false;
     const fire = () => {
       if (done) return;
       done = true;
-      sessionStorage.setItem("ym_engaged", "1");
+      markRecorded("ym_engaged");
       reachGoal("engaged");
       window.clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);

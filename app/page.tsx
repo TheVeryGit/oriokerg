@@ -76,23 +76,6 @@ const guarantees = [
   },
 ];
 
-function Stars() {
-  return (
-    <div className="flex gap-0.5 text-accent">
-      {Array.from({ length: 5 }).map((_, index) => (
-        <svg
-          key={index}
-          viewBox="0 0 20 20"
-          className="h-4 w-4 fill-current"
-          aria-hidden="true"
-        >
-          <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.6 1-5.8L1.5 7.7l5.9-.9L10 1.5z" />
-        </svg>
-      ))}
-    </div>
-  );
-}
-
 function Eyebrow({ children }: { children: string }) {
   return (
     <span className="inline-flex items-center gap-2 text-sm uppercase tracking-luxe text-accent">
@@ -364,39 +347,6 @@ export default function HomePage() {
 
       {/* Steps — animated scroll-driven stepper */}
       <StepsScroller title={homepage.steps_title} steps={homepage.steps} />
-
-      {/* Reviews */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <Reveal className="text-center">
-          <div className="flex justify-center">
-            <Eyebrow>Отзывы</Eyebrow>
-          </div>
-          <h2 className="mt-4 font-serif text-display font-semibold text-foreground">
-            {homepage.reviews_title}
-          </h2>
-        </Reveal>
-        <Stagger className="mt-14 grid gap-6 md:grid-cols-3">
-          {homepage.reviews.map((review, index) => (
-            <StaggerItem key={`${review.name}-${index}`}>
-              <figure className="flex h-full flex-col rounded-4xl border border-border bg-card p-7 shadow-soft">
-                <Stars />
-                <blockquote className="mt-4 flex-1 text-[15px] leading-7 text-foreground/80">
-                  «{review.text}»
-                </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-accent-soft to-accent-strong font-medium text-accent-foreground">
-                    {review.name.charAt(0) || "★"}
-                  </span>
-                  <div className="text-sm">
-                    <p className="font-medium text-foreground">{review.name}</p>
-                    <p className="text-muted">{review.city}</p>
-                  </div>
-                </figcaption>
-              </figure>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </section>
 
       {/* What you get — editorial guarantees strip (тонкая линия сверху, без
           фон-полосы — чтобы не «слипалось» с CTA ниже) */}

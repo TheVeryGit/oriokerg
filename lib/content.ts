@@ -60,7 +60,6 @@ export type ContactsSettings = {
 
 export type StatItem = { value: string; suffix: string; label: string };
 export type TextItem = { title: string; text: string };
-export type ReviewItem = { name: string; city: string; text: string };
 
 export type WinterCover = {
   image: string;
@@ -87,8 +86,6 @@ export type HomepageSettings = {
   gallery: string[];
   steps_title: string;
   steps: TextItem[];
-  reviews_title: string;
-  reviews: ReviewItem[];
   cta_title: string;
   cta_text: string;
 };
@@ -391,24 +388,6 @@ const DEFAULT_HOMEPAGE: HomepageSettings = {
     { title: "Подготовка", text: "Прививки по возрасту и оформление документов." },
     { title: "Переезд", text: "Передаём котёнка с пакетом документов и заботой о деталях." },
   ],
-  reviews_title: "Что говорят семьи",
-  reviews: [
-    {
-      name: "Анна",
-      city: "Москва",
-      text: "Котёнок приехал здоровым, ласковым и совершенно ручным. Заводчик на связи до сих пор!",
-    },
-    {
-      name: "Дмитрий",
-      city: "Казань",
-      text: "Всё честно: показали родителей, документы, отвечали на любые вопросы. Рекомендую.",
-    },
-    {
-      name: "Елена",
-      city: "Санкт-Петербург",
-      text: "Наш питомец — чудо: воспитанный, чистоплотный, обожает всю семью. Спасибо OrioKerg!",
-    },
-  ],
   cta_title: "Хотите познакомиться с котёнком?",
   cta_text:
     "Напишите нам — расскажем о доступных малышах, пришлём фото и видео, поможем выбрать вашего питомца.",
@@ -452,20 +431,12 @@ const asTextItem = (raw: Record<string, unknown>): TextItem | null => {
   return title || text ? { title, text } : null;
 };
 
-const asReview = (raw: Record<string, unknown>): ReviewItem | null => {
-  const text = normalizeText(raw.text);
-  return text
-    ? { name: normalizeText(raw.name), city: normalizeText(raw.city), text }
-    : null;
-};
-
 export function getHomepage(): HomepageSettings {
   const data = readSettingsEntry("homepage").data as Record<string, unknown>;
   const stats = normalizeList(data.stats, asStat).filter((s) => s.value || s.label);
   const features = normalizeList(data.features, asTextItem);
   const breedTraits = normalizeList(data.breed_traits, asTextItem);
   const steps = normalizeList(data.steps, asTextItem);
-  const reviews = normalizeList(data.reviews, asReview);
 
   return {
     hero_title: normalizeText(data.hero_title, DEFAULT_HOMEPAGE.hero_title),
@@ -482,8 +453,6 @@ export function getHomepage(): HomepageSettings {
     gallery: normalizePhotos(data.gallery),
     steps_title: normalizeText(data.steps_title, DEFAULT_HOMEPAGE.steps_title),
     steps: steps.length ? steps : DEFAULT_HOMEPAGE.steps,
-    reviews_title: normalizeText(data.reviews_title, DEFAULT_HOMEPAGE.reviews_title),
-    reviews: reviews.length ? reviews : DEFAULT_HOMEPAGE.reviews,
     cta_title: normalizeText(data.cta_title, DEFAULT_HOMEPAGE.cta_title),
     cta_text: normalizeText(data.cta_text, DEFAULT_HOMEPAGE.cta_text),
   };

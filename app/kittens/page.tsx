@@ -14,11 +14,12 @@ export default function KittensPage() {
   return (
     <div className="pb-24">
       <PageHeader
+        compactMobile
         eyebrow="Свободные котята"
         title="Котята в продаже"
         intro="Малыши из питомника OrioKerg — здоровые, социализированные и готовые стать частью вашей семьи. Все котята передаются с документами и ветеринарным паспортом."
       />
-      <div className="mx-auto mt-10 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto mt-4 w-full max-w-7xl px-4 sm:mt-10 sm:px-6 lg:px-8">
         <KittensCollection kittens={kittens} />
       </div>
     </div>

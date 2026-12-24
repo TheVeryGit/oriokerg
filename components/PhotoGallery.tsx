@@ -45,7 +45,7 @@ export function PhotoGallery({ photos, fullPhotos, alt, transitionName }: PhotoG
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 sm:space-y-4" data-active-photo={active}>
       <div className="relative aspect-square overflow-hidden rounded-5xl border border-border bg-card shadow-lift">
         <PhotoCarousel
           photos={photos}
@@ -68,7 +68,7 @@ export function PhotoGallery({ photos, fullPhotos, alt, transitionName }: PhotoG
       {photos.length > 1 ? (
         <div
           ref={stripRef}
-          className="relative flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative flex gap-2 overflow-x-auto pb-1 sm:gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {photos.map((photo, index) => {
             const isActive = index === active;
@@ -78,7 +78,7 @@ export function PhotoGallery({ photos, fullPhotos, alt, transitionName }: PhotoG
                 type="button"
                 aria-label={`Показать фото ${index + 1}`}
                 aria-pressed={isActive}
-                className={`relative aspect-square w-[calc((100%-2.25rem)/4)] shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-card transition-all duration-300 sm:w-[calc((100%-3rem)/5)] ${
+                className={`relative aspect-square w-[min(3.75rem,calc((100%-2rem)/5))] shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-card transition-all duration-300 sm:w-[calc((100%-3rem)/5)] ${
                   isActive
                     ? "border-accent shadow-soft"
                     : "border-transparent opacity-70 hover:opacity-100"
