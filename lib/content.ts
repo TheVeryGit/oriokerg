@@ -62,6 +62,14 @@ export type StatItem = { value: string; suffix: string; label: string };
 export type TextItem = { title: string; text: string };
 export type ReviewItem = { name: string; city: string; text: string };
 
+export type WinterCover = {
+  image: string;
+  kicker: string;
+  title: string;
+  accent: string;
+  subtitle: string;
+};
+
 export type HomepageSettings = {
   hero_title: string;
   hero_subtitle: string;
@@ -277,12 +285,25 @@ export function getCatBySlug(slug: string) {
   return getCats().find((cat) => cat.slug === slug);
 }
 
+export function getWinterCover(): WinterCover | null {
+  const winter = getSettings<WinterCover & { enabled?: boolean }>("winter");
+  return winter.enabled === true ? winter : null;
+}
+
 export function getKittens(): KittenEntry[] {
   const directory = path.join(contentRoot, "kittens");
+  const winter = getWinterCover();
 
   return listMarkdownFiles(directory)
     .map((fileName) => {
       const entry = readFileEntry("kittens", fileName);
+      const album = normalizePhotos(entry.data.photos);
+      const cover = winter && normalizeText(entry.data.winter_cover).trim();
+      // Build the display order only. The CMS album keeps its original cover.
+      const photos = cover && cover.startsWith("/images/uploads/") &&
+        fs.existsSync(path.join(process.cwd(), "public", cover))
+        ? [cover, ...album.filter((photo) => photo !== cover)]
+        : album;
 
       return {
         slug: entry.slug,
@@ -300,8 +321,8 @@ export function getKittens(): KittenEntry[] {
         father: normalizeText(entry.data.father) || undefined,
         bodyType: normalizeText(entry.data.body_type) || undefined,
         description: normalizeText(entry.data.description, entry.content),
-        photos: normalizePhotos(entry.data.photos),
-        photosFull: fullResVersions(normalizePhotos(entry.data.photos)),
+        photos,
+        photosFull: fullResVersions(photos),
         reserved: normalizeBoolean(entry.data.reserved, false),
         draft: normalizeBoolean(entry.data.draft, false),
       };

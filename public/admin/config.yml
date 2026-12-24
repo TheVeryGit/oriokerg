@@ -83,6 +83,13 @@ collections:
       - { label: "Мама (кличка)", name: mother, widget: string, required: false, hint: "Для себя — на сайте не показывается." }
       - { label: "Папа (кличка)", name: father, widget: string, required: false, hint: "Для себя — на сайте не показывается." }
       - { label: Описание, name: description, widget: text, required: false, hint: "3–5 коротких абзацев о характере и внешности. Новый абзац — клавиша Enter." }
+      - label: Новогодняя обложка
+        name: winter_cover
+        widget: image
+        required: false
+        allow_multiple: false
+        choose_url: false
+        hint: "При включённом новогоднем оформлении этот снимок появится перед обычными фото. Оставьте поле пустым для обычной обложки."
       - label: Фотографии
         name: photos
         widget: photo-gallery
@@ -134,6 +141,21 @@ collections:
     label: Настройки сайта
     description: Общие тексты, контакты и содержимое статичных страниц.
     files:
+      - label: Новогоднее оформление
+        name: winter
+        file: content/settings/winter.md
+        fields:
+          - label: Включить новогоднее оформление
+            name: enabled
+            widget: boolean
+            default: false
+            required: false
+            hint: "Включает зимний первый экран и новогодние обложки котят. Выключите и опубликуйте, чтобы вернуть обычное оформление. Оба комплекта фото сохранятся."
+          - { name: image, label: "Зимнее фото на главной", widget: image, choose_url: false }
+          - { name: kicker, label: "Подпись над заголовком", widget: string }
+          - { name: title, label: "Заголовок", widget: string }
+          - { name: accent, label: "Вторая строка заголовка", widget: string }
+          - { name: subtitle, label: "Подзаголовок", widget: text }
       - label: Контакты и общее
         name: contacts
         file: content/settings/contacts.md

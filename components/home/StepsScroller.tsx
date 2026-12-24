@@ -4,7 +4,6 @@ import {
   AnimatePresence,
   m,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
@@ -53,14 +52,14 @@ function StaticSteps({ title, steps }: StepsScrollerProps) {
 }
 
 export function StepsScroller({ title, steps }: StepsScrollerProps) {
-  const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
-  const [isMobile, setIsMobile] = useState(false);
+  const [staticSteps, setStaticSteps] = useState(false);
 
+  // Match the static export on the first render, then apply device preferences.
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)");
-    const update = () => setIsMobile(mq.matches);
+    const mq = window.matchMedia("(max-width: 1023px), (prefers-reduced-motion: reduce)");
+    const update = () => setStaticSteps(mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
@@ -77,7 +76,7 @@ export function StepsScroller({ title, steps }: StepsScrollerProps) {
     setActive(idx);
   });
 
-  if (reduce || isMobile) {
+  if (staticSteps) {
     return (
       <section className="relative overflow-hidden bg-ink text-ink-foreground">
         <StaticSteps title={title} steps={steps} />

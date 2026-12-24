@@ -5,6 +5,7 @@ import { AnimalCard } from "@/components/AnimalCard";
 import { CountUpValue } from "@/components/CountUpValue";
 import { TelegramIcon, VkIcon } from "@/components/icons";
 import { Hero } from "@/components/home/Hero";
+import { WinterHero } from "@/components/home/WinterHero";
 import { StepsScroller } from "@/components/home/StepsScroller";
 import { Reveal } from "@/components/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
@@ -16,6 +17,7 @@ import {
   getHomepage,
   getKittens,
   getSettings,
+  getWinterCover,
 } from "@/lib/content";
 
 const galleryFallback = [
@@ -135,6 +137,7 @@ function buildGallery(curated: string[]): string[] {
 
 export default function HomePage() {
   const homepage = getHomepage();
+  const winter = getWinterCover();
   const contacts = getSettings<ContactsSettings>("contacts");
   const heroImage = homepage.hero_image?.trim()
     ? homepage.hero_image
@@ -159,12 +162,16 @@ export default function HomePage() {
 
   return (
     <div>
-      <Hero
-        title={homepage.hero_title}
-        subtitle={homepage.hero_subtitle}
-        image={heroImage}
-        telegram={contacts.telegram}
-      />
+      {winter ? (
+        <WinterHero cover={winter} telegram={contacts.telegram} />
+      ) : (
+        <Hero
+          title={homepage.hero_title}
+          subtitle={homepage.hero_subtitle}
+          image={heroImage}
+          telegram={contacts.telegram}
+        />
+      )}
 
       {/* Stats — editorial band with gold hairline dividers */}
       <section className="border-y border-border bg-surface">
@@ -258,7 +265,7 @@ export default function HomePage() {
       </section>
 
       {/* Breed — editorial split */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+      <section className="mx-auto w-full max-w-7xl px-4 py-24 max-lg:overflow-x-clip sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
           <Reveal direction="right" className="relative">
             <div className="relative aspect-[5/6] overflow-hidden rounded-lg shadow-lift">
