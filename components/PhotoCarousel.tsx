@@ -150,12 +150,13 @@ export function PhotoCarousel({
         tabIndex={multi && !insideLink ? 0 : undefined}
         onScroll={multi ? handleScroll : undefined}
         onKeyDown={multi ? onKeyDown : undefined}
-        className={`flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth focus-visible:outline-none ${hideScrollbar}`}
+        className={`flex h-full w-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth focus-visible:outline-none ${hideScrollbar}`}
       >
+        {/* Zoomed images and blur backdrops must not extend the track's scroll area. */}
         {photos.map((photo, index) => (
           <div
             key={`${photo}-${index}`}
-            className={`relative h-full w-full shrink-0 snap-center snap-always ${
+            className={`relative h-full w-full shrink-0 snap-center snap-always overflow-hidden ${
               onSlideClick ? "cursor-zoom-in" : ""
             }`}
             role="group"
